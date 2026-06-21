@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Meal Tracker API for bulk diet planning
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: meals
+    description: Meal operations
+  - name: foods
+    description: Food entry operations
+  - name: goals
+    description: Nutrition goal operations
+  - name: summary
+    description: Daily and weekly summary operations
 paths:
   /healthz:
     get:
@@ -24,6 +32,224 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /meals:
+    get:
+      operationId: getMeals
+      tags: [meals]
+      summary: List meals for a date
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Date in YYYY-MM-DD format, defaults to today
+      responses:
+        "200":
+          description: List of meals with food entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Meal"
+    post:
+      operationId: createMeal
+      tags: [meals]
+      summary: Create a new meal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealInput"
+      responses:
+        "201":
+          description: Created meal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meal"
+
+  /meals/{id}:
+    patch:
+      operationId: updateMeal
+      tags: [meals]
+      summary: Update a meal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealUpdate"
+      responses:
+        "200":
+          description: Updated meal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meal"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteMeal
+      tags: [meals]
+      summary: Delete a meal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /meals/{id}/foods:
+    post:
+      operationId: addFoodToMeal
+      tags: [foods]
+      summary: Add a food entry to a meal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodEntryInput"
+      responses:
+        "201":
+          description: Created food entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodEntry"
+
+  /meals/{id}/foods/{foodId}:
+    patch:
+      operationId: updateFoodEntry
+      tags: [foods]
+      summary: Update a food entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: foodId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodEntryUpdate"
+      responses:
+        "200":
+          description: Updated food entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodEntry"
+    delete:
+      operationId: deleteFoodEntry
+      tags: [foods]
+      summary: Remove a food entry from a meal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: foodId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /goals:
+    get:
+      operationId: getGoals
+      tags: [goals]
+      summary: Get current nutrition goals
+      responses:
+        "200":
+          description: Current nutrition goals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+    put:
+      operationId: setGoals
+      tags: [goals]
+      summary: Set nutrition goals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalInput"
+      responses:
+        "200":
+          description: Updated goals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /summary/daily:
+    get:
+      operationId: getDailySummary
+      tags: [summary]
+      summary: Get daily nutrition summary
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Date in YYYY-MM-DD format, defaults to today
+      responses:
+        "200":
+          description: Daily nutrition summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySummary"
+
+  /summary/weekly:
+    get:
+      operationId: getWeeklySummary
+      tags: [summary]
+      summary: Get past 7 days nutrition breakdown
+      responses:
+        "200":
+          description: Weekly nutrition breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DayBreakdown"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +260,170 @@ components:
       required:
         - status
 
+    Meal:
+      type: object
+      required: [id, date, name, foods, totalCalories, totalProtein, totalCarbs, totalFat]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        name:
+          type: string
+        foods:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodEntry"
+        totalCalories:
+          type: number
+        totalProtein:
+          type: number
+        totalCarbs:
+          type: number
+        totalFat:
+          type: number
+        createdAt:
+          type: string
+
+    MealInput:
+      type: object
+      required: [name, date]
+      properties:
+        name:
+          type: string
+        date:
+          type: string
+
+    MealUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+
+    FoodEntry:
+      type: object
+      required: [id, mealId, name, servingSize, unit, calories, protein, carbs, fat]
+      properties:
+        id:
+          type: integer
+        mealId:
+          type: integer
+        name:
+          type: string
+        servingSize:
+          type: number
+        unit:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    FoodEntryInput:
+      type: object
+      required: [name, servingSize, unit, calories, protein, carbs, fat]
+      properties:
+        name:
+          type: string
+        servingSize:
+          type: number
+        unit:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    FoodEntryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        servingSize:
+          type: number
+        unit:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    Goal:
+      type: object
+      required: [id, calories, protein, carbs, fat]
+      properties:
+        id:
+          type: integer
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    GoalInput:
+      type: object
+      required: [calories, protein, carbs, fat]
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    DailySummary:
+      type: object
+      required: [date, totalCalories, totalProtein, totalCarbs, totalFat, goalCalories, goalProtein, goalCarbs, goalFat, mealCount]
+      properties:
+        date:
+          type: string
+        totalCalories:
+          type: number
+        totalProtein:
+          type: number
+        totalCarbs:
+          type: number
+        totalFat:
+          type: number
+        goalCalories:
+          type: number
+        goalProtein:
+          type: number
+        goalCarbs:
+          type: number
+        goalFat:
+          type: number
+        mealCount:
+          type: integer
+
+    DayBreakdown:
+      type: object
+      required: [date, totalCalories, totalProtein, totalCarbs, totalFat]
+      properties:
+        date:
+          type: string
+        totalCalories:
+          type: number
+        totalProtein:
+          type: number
+        totalCarbs:
+          type: number
+        totalFat:
+          type: number
