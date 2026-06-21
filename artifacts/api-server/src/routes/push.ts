@@ -53,15 +53,20 @@ export async function sendMealNotifications() {
   const minuteStamp = `${today}-${String(now.getHours()).padStart(2,"0")}${String(now.getMinutes()).padStart(2,"0")}`;
 
   const templates = await db.select().from(mealTemplatesTable);
+  const todayCompletions = await db
+    .select()
+    .from(completionsTable)
+    .where(eq(completionsTable.date, today));
+  const completedIds = new Set(todayCompletions.map((c) => c.templateId));
 
-  // Fire for any meal whose time has passed (up to 2 hours ago).
-  // Intentionally does NOT check completions — the alarm keeps buzzing
-  // until the user physically dismisses it, regardless of meal status.
+  // Fire for any meal whose time has passed (up to 2 hours ago) and isn't done yet.
+  // Stops buzzing when EITHER the user marks it done OR dismisses the notification.
   const due = templates.filter((t) => {
+    if (completedIds.has(t.id)) return false;
     const [mh, mm] = t.time.split(":").map(Number);
     const mealMinutes = mh * 60 + mm;
     const diff = nowMinutes - mealMinutes;
-    return diff >= 0 && diff <= 120; // within 2-hour alarm window
+    return diff >= 0 && diff <= 120;
   });
   if (due.length === 0) return;
 
