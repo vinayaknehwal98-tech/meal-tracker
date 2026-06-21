@@ -33,3 +33,10 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+VAPID_PUBLIC_KEY = "BAKmWhaZ1mPCu2Es1_72VSyomh_eDqUpyEN-KHay4gDrDOC7rJ9C6A42iskEbVNNEuoUSbtH8AkuZEH2CvaskbQ"
+VAPID_PRIVATE_KEY = "24XHX0K2BHyITl8jMYdxF_yoH6PQOHE6HawuPKGOvrI"
+VAPID_EMAIL = "mailto:bulkmate@app.local"

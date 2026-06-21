@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { sendMealNotifications } from "./routes/push";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +23,9 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+
+  // Send push notifications every minute at meal times
+  setInterval(() => {
+    sendMealNotifications().catch((err) => logger.error({ err }, "Notification send error"));
+  }, 60_000);
 });
