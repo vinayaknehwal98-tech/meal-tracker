@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,206 +17,106 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary List meals for a date
+ * @summary Get all meal templates with food items
  */
-export const GetMealsQueryParams = zod.object({
-  "date": zod.coerce.string().optional()
-})
-
-export const GetMealsResponseItem = zod.object({
+export const GetMealPlanResponseItem = zod.object({
   "id": zod.number(),
-  "date": zod.string(),
   "name": zod.string(),
-  "foods": zod.array(zod.object({
-  "id": zod.number(),
-  "mealId": zod.number(),
-  "name": zod.string(),
-  "servingSize": zod.number(),
-  "unit": zod.string(),
+  "time": zod.string().describe('HH:MM 24h format'),
   "calories": zod.number(),
   "protein": zod.number(),
   "carbs": zod.number(),
-  "fat": zod.number()
-})),
-  "totalCalories": zod.number(),
-  "totalProtein": zod.number(),
-  "totalCarbs": zod.number(),
-  "totalFat": zod.number(),
-  "createdAt": zod.string().optional()
+  "fat": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "templateId": zod.number(),
+  "name": zod.string(),
+  "amount": zod.string(),
+  "unit": zod.string()
+}))
 })
-export const GetMealsResponse = zod.array(GetMealsResponseItem)
+export const GetMealPlanResponse = zod.array(GetMealPlanResponseItem)
 
 
 /**
- * @summary Create a new meal
+ * @summary Update a meal template
  */
-export const CreateMealBody = zod.object({
+export const UpdateMealTemplateParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateMealTemplateBody = zod.object({
+  "name": zod.string().optional(),
+  "time": zod.string().optional(),
+  "calories": zod.number().optional(),
+  "protein": zod.number().optional(),
+  "carbs": zod.number().optional(),
+  "fat": zod.number().optional(),
+  "items": zod.array(zod.object({
   "name": zod.string(),
+  "amount": zod.string(),
+  "unit": zod.string()
+})).optional()
+})
+
+export const UpdateMealTemplateResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "time": zod.string().describe('HH:MM 24h format'),
+  "calories": zod.number(),
+  "protein": zod.number(),
+  "carbs": zod.number(),
+  "fat": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "templateId": zod.number(),
+  "name": zod.string(),
+  "amount": zod.string(),
+  "unit": zod.string()
+}))
+})
+
+
+/**
+ * @summary Get meal completions for a date
+ */
+export const GetCompletionsQueryParams = zod.object({
+  "date": zod.coerce.string().optional()
+})
+
+export const GetCompletionsResponseItem = zod.object({
+  "id": zod.number(),
+  "templateId": zod.number(),
+  "date": zod.string(),
+  "completedAt": zod.string()
+})
+export const GetCompletionsResponse = zod.array(GetCompletionsResponseItem)
+
+
+/**
+ * @summary Mark a meal as done for a date
+ */
+export const CreateCompletionBody = zod.object({
+  "templateId": zod.number(),
   "date": zod.string()
 })
 
 
 /**
- * @summary Update a meal
+ * @summary Unmark a meal completion
  */
-export const UpdateMealParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const UpdateMealBody = zod.object({
-  "name": zod.string().optional()
-})
-
-export const UpdateMealResponse = zod.object({
-  "id": zod.number(),
-  "date": zod.string(),
-  "name": zod.string(),
-  "foods": zod.array(zod.object({
-  "id": zod.number(),
-  "mealId": zod.number(),
-  "name": zod.string(),
-  "servingSize": zod.number(),
-  "unit": zod.string(),
-  "calories": zod.number(),
-  "protein": zod.number(),
-  "carbs": zod.number(),
-  "fat": zod.number()
-})),
-  "totalCalories": zod.number(),
-  "totalProtein": zod.number(),
-  "totalCarbs": zod.number(),
-  "totalFat": zod.number(),
-  "createdAt": zod.string().optional()
-})
-
-
-/**
- * @summary Delete a meal
- */
-export const DeleteMealParams = zod.object({
+export const DeleteCompletionParams = zod.object({
   "id": zod.coerce.number()
 })
 
 
 /**
- * @summary Add a food entry to a meal
- */
-export const AddFoodToMealParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const AddFoodToMealBody = zod.object({
-  "name": zod.string(),
-  "servingSize": zod.number(),
-  "unit": zod.string(),
-  "calories": zod.number(),
-  "protein": zod.number(),
-  "carbs": zod.number(),
-  "fat": zod.number()
-})
-
-
-/**
- * @summary Update a food entry
- */
-export const UpdateFoodEntryParams = zod.object({
-  "id": zod.coerce.number(),
-  "foodId": zod.coerce.number()
-})
-
-export const UpdateFoodEntryBody = zod.object({
-  "name": zod.string().optional(),
-  "servingSize": zod.number().optional(),
-  "unit": zod.string().optional(),
-  "calories": zod.number().optional(),
-  "protein": zod.number().optional(),
-  "carbs": zod.number().optional(),
-  "fat": zod.number().optional()
-})
-
-export const UpdateFoodEntryResponse = zod.object({
-  "id": zod.number(),
-  "mealId": zod.number(),
-  "name": zod.string(),
-  "servingSize": zod.number(),
-  "unit": zod.string(),
-  "calories": zod.number(),
-  "protein": zod.number(),
-  "carbs": zod.number(),
-  "fat": zod.number()
-})
-
-
-/**
- * @summary Remove a food entry from a meal
- */
-export const DeleteFoodEntryParams = zod.object({
-  "id": zod.coerce.number(),
-  "foodId": zod.coerce.number()
-})
-
-
-/**
- * @summary Get current nutrition goals
- */
-export const GetGoalsResponse = zod.object({
-  "id": zod.number(),
-  "calories": zod.number(),
-  "protein": zod.number(),
-  "carbs": zod.number(),
-  "fat": zod.number()
-})
-
-
-/**
- * @summary Set nutrition goals
- */
-export const SetGoalsBody = zod.object({
-  "calories": zod.number(),
-  "protein": zod.number(),
-  "carbs": zod.number(),
-  "fat": zod.number()
-})
-
-export const SetGoalsResponse = zod.object({
-  "id": zod.number(),
-  "calories": zod.number(),
-  "protein": zod.number(),
-  "carbs": zod.number(),
-  "fat": zod.number()
-})
-
-
-/**
- * @summary Get daily nutrition summary
- */
-export const GetDailySummaryQueryParams = zod.object({
-  "date": zod.coerce.string().optional()
-})
-
-export const GetDailySummaryResponse = zod.object({
-  "date": zod.string(),
-  "totalCalories": zod.number(),
-  "totalProtein": zod.number(),
-  "totalCarbs": zod.number(),
-  "totalFat": zod.number(),
-  "goalCalories": zod.number(),
-  "goalProtein": zod.number(),
-  "goalCarbs": zod.number(),
-  "goalFat": zod.number(),
-  "mealCount": zod.number()
-})
-
-
-/**
- * @summary Get past 7 days nutrition breakdown
+ * @summary Get past 7 days meal completion counts
  */
 export const GetWeeklySummaryResponseItem = zod.object({
   "date": zod.string(),
-  "totalCalories": zod.number(),
-  "totalProtein": zod.number(),
-  "totalCarbs": zod.number(),
-  "totalFat": zod.number()
+  "count": zod.number(),
+  "total": zod.number()
 })
 export const GetWeeklySummaryResponse = zod.array(GetWeeklySummaryResponseItem)
 

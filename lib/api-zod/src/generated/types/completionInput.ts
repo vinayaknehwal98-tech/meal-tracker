@@ -6,9 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface GoalInput {
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
+export interface CompletionInput {
+  templateId: number;
+  date: string;
 }

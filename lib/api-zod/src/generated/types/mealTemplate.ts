@@ -5,15 +5,16 @@
  * Meal Tracker API for bulk diet planning
  * OpenAPI spec version: 0.1.0
  */
+import type { FoodItem } from './foodItem';
 
-export interface FoodEntry {
+export interface MealTemplate {
   id: number;
-  mealId: number;
   name: string;
-  servingSize: number;
-  unit: string;
+  /** HH:MM 24h format */
+  time: string;
   calories: number;
   protein: number;
   carbs: number;
   fat: number;
+  items: FoodItem[];
 }

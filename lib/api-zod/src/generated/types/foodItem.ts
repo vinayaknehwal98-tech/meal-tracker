@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface MealUpdate {
-  name?: string;
+export interface FoodItem {
+  id: number;
+  templateId: number;
+  name: string;
+  amount: string;
+  unit: string;
 }

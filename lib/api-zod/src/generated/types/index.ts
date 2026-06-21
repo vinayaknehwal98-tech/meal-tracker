@@ -6,16 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export * from './dailySummary';
-export * from './dayBreakdown';
-export * from './foodEntry';
-export * from './foodEntryInput';
-export * from './foodEntryUpdate';
-export * from './getDailySummaryParams';
-export * from './getMealsParams';
-export * from './goal';
-export * from './goalInput';
+export * from './completion';
+export * from './completionInput';
+export * from './dayCompletion';
+export * from './foodItem';
+export * from './foodItemInput';
+export * from './getCompletionsParams';
 export * from './healthStatus';
-export * from './meal';
-export * from './mealInput';
-export * from './mealUpdate';
+export * from './mealTemplate';
+export * from './mealTemplateUpdate';

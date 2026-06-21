@@ -6,10 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface Goal {
-  id: number;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
+export interface DayCompletion {
+  date: string;
+  count: number;
+  total: number;
 }

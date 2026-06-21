@@ -9,105 +9,63 @@ export interface HealthStatus {
   status: string;
 }
 
-export interface FoodEntry {
+export interface FoodItem {
   id: number;
-  mealId: number;
+  templateId: number;
   name: string;
-  servingSize: number;
+  amount: string;
   unit: string;
+}
+
+export interface FoodItemInput {
+  name: string;
+  amount: string;
+  unit: string;
+}
+
+export interface MealTemplate {
+  id: number;
+  name: string;
+  /** HH:MM 24h format */
+  time: string;
   calories: number;
   protein: number;
   carbs: number;
   fat: number;
+  items: FoodItem[];
 }
 
-export interface Meal {
-  id: number;
-  date: string;
-  name: string;
-  foods: FoodEntry[];
-  totalCalories: number;
-  totalProtein: number;
-  totalCarbs: number;
-  totalFat: number;
-  createdAt?: string;
-}
-
-export interface MealInput {
-  name: string;
-  date: string;
-}
-
-export interface MealUpdate {
+export interface MealTemplateUpdate {
   name?: string;
-}
-
-export interface FoodEntryInput {
-  name: string;
-  servingSize: number;
-  unit: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-}
-
-export interface FoodEntryUpdate {
-  name?: string;
-  servingSize?: number;
-  unit?: string;
+  time?: string;
   calories?: number;
   protein?: number;
   carbs?: number;
   fat?: number;
+  items?: FoodItemInput[];
 }
 
-export interface Goal {
+export interface Completion {
   id: number;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-}
-
-export interface GoalInput {
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-}
-
-export interface DailySummary {
+  templateId: number;
   date: string;
-  totalCalories: number;
-  totalProtein: number;
-  totalCarbs: number;
-  totalFat: number;
-  goalCalories: number;
-  goalProtein: number;
-  goalCarbs: number;
-  goalFat: number;
-  mealCount: number;
+  completedAt: string;
 }
 
-export interface DayBreakdown {
+export interface CompletionInput {
+  templateId: number;
   date: string;
-  totalCalories: number;
-  totalProtein: number;
-  totalCarbs: number;
-  totalFat: number;
 }
 
-export type GetMealsParams = {
-/**
- * Date in YYYY-MM-DD format, defaults to today
- */
-date?: string;
-};
+export interface DayCompletion {
+  date: string;
+  count: number;
+  total: number;
+}
 
-export type GetDailySummaryParams = {
+export type GetCompletionsParams = {
 /**
- * Date in YYYY-MM-DD format, defaults to today
+ * Date YYYY-MM-DD, defaults to today
  */
 date?: string;
 };

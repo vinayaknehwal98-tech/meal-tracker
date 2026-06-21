@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetDailySummaryParams = {
+export type GetCompletionsParams = {
 /**
- * Date in YYYY-MM-DD format, defaults to today
+ * Date YYYY-MM-DD, defaults to today
  */
 date?: string;
 };

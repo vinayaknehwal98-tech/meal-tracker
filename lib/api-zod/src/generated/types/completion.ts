@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetMealsParams = {
-/**
- * Date in YYYY-MM-DD format, defaults to today
- */
-date?: string;
-};
+export interface Completion {
+  id: number;
+  templateId: number;
+  date: string;
+  completedAt: string;
+}
