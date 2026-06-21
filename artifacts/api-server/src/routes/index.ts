@@ -5,6 +5,7 @@ import completionsRouter from "./completions";
 import weeklyRouter from "./weekly";
 import exportRouter from "./export";
 import pushRouter from "./push";
+import weightRouter from "./weight";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(completionsRouter);
 router.use(weeklyRouter);
 router.use(exportRouter);
 router.use(pushRouter);
+router.use(weightRouter);
 
 export default router;

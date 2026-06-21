@@ -42,13 +42,15 @@ router.delete("/push/subscribe", async (req, res) => {
   res.status(204).send();
 });
 
-// Called internally by the notification scheduler
+// Called internally by the notification scheduler every minute.
+// Fires for every meal whose scheduled time has passed but is not yet completed —
+// keeps repeating (alarm-style) until the user marks the meal done.
 export async function sendMealNotifications() {
   const now = new Date();
-  const hh = String(now.getHours()).padStart(2, "0");
-  const mm = String(now.getMinutes()).padStart(2, "0");
-  const currentTime = `${hh}:${mm}`;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const today = now.toISOString().slice(0, 10);
+  // Unique per-minute tag so each tick fires a new vibration / re-alerts
+  const minuteStamp = `${today}-${String(now.getHours()).padStart(2,"0")}${String(now.getMinutes()).padStart(2,"0")}`;
 
   const templates = await db.select().from(mealTemplatesTable);
   const todayCompletions = await db
@@ -57,20 +59,33 @@ export async function sendMealNotifications() {
     .where(eq(completionsTable.date, today));
   const completedIds = new Set(todayCompletions.map((c) => c.templateId));
 
-  const due = templates.filter(
-    (t) => t.time === currentTime && !completedIds.has(t.id)
-  );
+  // Fire for any meal whose time has passed (up to 2 hours ago) and isn't done yet
+  const due = templates.filter((t) => {
+    if (completedIds.has(t.id)) return false;
+    const [mh, mm] = t.time.split(":").map(Number);
+    const mealMinutes = mh * 60 + mm;
+    const diff = nowMinutes - mealMinutes;
+    return diff >= 0 && diff <= 120; // within 2-hour alarm window
+  });
   if (due.length === 0) return;
 
   const subs = await db.select().from(pushSubscriptionsTable);
   if (subs.length === 0) return;
 
   for (const meal of due) {
+    const [mh, mm] = meal.time.split(":").map(Number);
+    const mealMinutes = mh * 60 + mm;
+    const minutesLate = nowMinutes - mealMinutes;
+    const lateText = minutesLate === 0 ? "right now" : `${minutesLate} min ago`;
+
     const payload = JSON.stringify({
-      title: `Time for ${meal.name}`,
-      body: `${meal.calories} kcal  •  ${meal.protein}g protein`,
-      tag: `meal-${meal.id}-${today}`,
+      title: `ALARM: ${meal.name}`,
+      body: `Scheduled ${lateText} — ${meal.calories} kcal • ${meal.protein}g protein. Mark it done!`,
+      // New tag every minute so the OS fires a fresh vibration each time
+      tag: `meal-${meal.id}-${minuteStamp}`,
+      requireInteraction: true,
     });
+
     for (const sub of subs) {
       try {
         await webpush.sendNotification(
@@ -78,7 +93,6 @@ export async function sendMealNotifications() {
           payload
         );
       } catch (err: unknown) {
-        // Remove stale subscriptions (410 Gone)
         if (typeof err === "object" && err !== null && "statusCode" in err && (err as { statusCode: number }).statusCode === 410) {
           await db.delete(pushSubscriptionsTable).where(eq(pushSubscriptionsTable.endpoint, sub.endpoint));
         }

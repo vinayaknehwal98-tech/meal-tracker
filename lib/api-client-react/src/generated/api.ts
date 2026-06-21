@@ -26,7 +26,9 @@ import type {
   GetCompletionsParams,
   HealthStatus,
   MealTemplate,
-  MealTemplateUpdate
+  MealTemplateUpdate,
+  WeightLog,
+  WeightLogInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -490,6 +492,224 @@ export const useDeleteCompletion = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteCompletionMutationOptions(options));
+    }
+
+export const getGetWeightLogsUrl = () => {
+
+
+
+
+  return `/api/weight`
+}
+
+/**
+ * @summary Get all weight log entries
+ */
+export const getWeightLogs = async ( options?: RequestInit): Promise<WeightLog[]> => {
+
+  return customFetch<WeightLog[]>(getGetWeightLogsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWeightLogsQueryKey = () => {
+    return [
+    `/api/weight`
+    ] as const;
+    }
+
+
+export const getGetWeightLogsQueryOptions = <TData = Awaited<ReturnType<typeof getWeightLogs>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWeightLogs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWeightLogsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeightLogs>>> = ({ signal }) => getWeightLogs({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeightLogs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWeightLogsQueryResult = NonNullable<Awaited<ReturnType<typeof getWeightLogs>>>
+export type GetWeightLogsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get all weight log entries
+ */
+
+export function useGetWeightLogs<TData = Awaited<ReturnType<typeof getWeightLogs>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWeightLogs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWeightLogsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateWeightLogUrl = () => {
+
+
+
+
+  return `/api/weight`
+}
+
+/**
+ * @summary Log weight for a date
+ */
+export const createWeightLog = async (weightLogInput: WeightLogInput, options?: RequestInit): Promise<WeightLog> => {
+
+  return customFetch<WeightLog>(getCreateWeightLogUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      weightLogInput,)
+  }
+);}
+
+
+
+
+export const getCreateWeightLogMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWeightLog>>, TError,{data: BodyType<WeightLogInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWeightLog>>, TError,{data: BodyType<WeightLogInput>}, TContext> => {
+
+const mutationKey = ['createWeightLog'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWeightLog>>, {data: BodyType<WeightLogInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWeightLog(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWeightLogMutationResult = NonNullable<Awaited<ReturnType<typeof createWeightLog>>>
+    export type CreateWeightLogMutationBody = BodyType<WeightLogInput>
+    export type CreateWeightLogMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Log weight for a date
+ */
+export const useCreateWeightLog = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWeightLog>>, TError,{data: BodyType<WeightLogInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createWeightLog>>,
+        TError,
+        {data: BodyType<WeightLogInput>},
+        TContext
+      > => {
+      return useMutation(getCreateWeightLogMutationOptions(options));
+    }
+
+export const getDeleteWeightLogUrl = (id: number,) => {
+
+
+
+
+  return `/api/weight/${id}`
+}
+
+/**
+ * @summary Delete a weight log entry
+ */
+export const deleteWeightLog = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteWeightLogUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteWeightLogMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWeightLog>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWeightLog>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteWeightLog'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWeightLog>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteWeightLog(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWeightLogMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWeightLog>>>
+
+    export type DeleteWeightLogMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a weight log entry
+ */
+export const useDeleteWeightLog = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWeightLog>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWeightLog>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteWeightLogMutationOptions(options));
     }
 
 export const getGetWeeklySummaryUrl = () => {

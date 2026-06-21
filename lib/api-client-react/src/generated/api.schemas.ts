@@ -63,6 +63,19 @@ export interface DayCompletion {
   total: number;
 }
 
+export interface WeightLog {
+  id: number;
+  date: string;
+  weightKg: number;
+  notes?: string;
+}
+
+export interface WeightLogInput {
+  date: string;
+  weightKg: number;
+  notes?: string;
+}
+
 export type GetCompletionsParams = {
 /**
  * Date YYYY-MM-DD, defaults to today

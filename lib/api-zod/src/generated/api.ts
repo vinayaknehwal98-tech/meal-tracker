@@ -111,6 +111,36 @@ export const DeleteCompletionParams = zod.object({
 
 
 /**
+ * @summary Get all weight log entries
+ */
+export const GetWeightLogsResponseItem = zod.object({
+  "id": zod.number(),
+  "date": zod.string(),
+  "weightKg": zod.number(),
+  "notes": zod.string().optional()
+})
+export const GetWeightLogsResponse = zod.array(GetWeightLogsResponseItem)
+
+
+/**
+ * @summary Log weight for a date
+ */
+export const CreateWeightLogBody = zod.object({
+  "date": zod.string(),
+  "weightKg": zod.number(),
+  "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete a weight log entry
+ */
+export const DeleteWeightLogParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get past 7 days meal completion counts
  */
 export const GetWeeklySummaryResponseItem = zod.object({

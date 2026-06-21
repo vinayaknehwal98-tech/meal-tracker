@@ -12,6 +12,7 @@ tags:
   - name: plan
   - name: completions
   - name: weekly
+  - name: weight
 paths:
   /healthz:
     get:
@@ -112,6 +113,53 @@ paths:
       operationId: deleteCompletion
       tags: [completions]
       summary: Unmark a meal completion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /weight:
+    get:
+      operationId: getWeightLogs
+      tags: [weight]
+      summary: Get all weight log entries
+      responses:
+        "200":
+          description: List of weight log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeightLog"
+    post:
+      operationId: createWeightLog
+      tags: [weight]
+      summary: Log weight for a date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeightLogInput"
+      responses:
+        "201":
+          description: Created weight log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeightLog"
+
+  /weight/{id}:
+    delete:
+      operationId: deleteWeightLog
+      tags: [weight]
+      summary: Delete a weight log entry
       parameters:
         - name: id
           in: path
@@ -248,3 +296,27 @@ components:
           type: integer
         total:
           type: integer
+
+    WeightLog:
+      type: object
+      required: [id, date, weightKg]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        weightKg:
+          type: number
+        notes:
+          type: string
+
+    WeightLogInput:
+      type: object
+      required: [date, weightKg]
+      properties:
+        date:
+          type: string
+        weightKg:
+          type: number
+        notes:
+          type: string

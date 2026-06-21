@@ -15,3 +15,5 @@ export * from './getCompletionsParams';
 export * from './healthStatus';
 export * from './mealTemplate';
 export * from './mealTemplateUpdate';
+export * from './weightLog';
+export * from './weightLogInput';

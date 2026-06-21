@@ -1,9 +1,16 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { format, parseISO } from "date-fns";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell } from "recharts";
-import { Download } from "lucide-react";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell, LineChart, Line, CartesianGrid } from "recharts";
+import { Download, Trash2, Check } from "lucide-react";
 import { Layout } from "@/components/layout";
-import { useGetWeeklySummary } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { 
+  useGetWeeklySummary,
+  useGetWeightLogs,
+  useCreateWeightLog,
+  useDeleteWeightLog,
+  getGetWeightLogsQueryKey
+} from "@workspace/api-client-react";
 
 async function downloadExcel() {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -71,7 +78,13 @@ async function downloadExcel() {
 }
 
 export function Progress() {
-  const { data: weeklyData, isLoading } = useGetWeeklySummary();
+  const queryClient = useQueryClient();
+  const { data: weeklyData, isLoading: isLoadingWeekly } = useGetWeeklySummary();
+  const { data: weightLogs, isLoading: isLoadingWeight } = useGetWeightLogs();
+  
+  const createWeightLog = useCreateWeightLog();
+  const deleteWeightLog = useDeleteWeightLog();
+
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
 
@@ -122,6 +135,72 @@ export function Progress() {
     return (total / weeklyData.length).toFixed(1);
   }, [weeklyData]);
 
+  // Weight Log State
+  const [weightInput, setWeightInput] = useState("");
+  const [notesInput, setNotesInput] = useState("");
+  const [saveConfirmation, setSaveConfirmation] = useState(false);
+  
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  
+  const todayLog = useMemo(() => {
+    return weightLogs?.find(log => log.date === todayStr);
+  }, [weightLogs, todayStr]);
+
+  useEffect(() => {
+    if (todayLog) {
+      setWeightInput(todayLog.weightKg.toString());
+      setNotesInput(todayLog.notes || "");
+    }
+  }, [todayLog]);
+
+  const handleSaveWeight = () => {
+    if (!weightInput) return;
+    createWeightLog.mutate(
+      { data: { date: todayStr, weightKg: Number(weightInput), notes: notesInput || undefined } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetWeightLogsQueryKey() });
+          setSaveConfirmation(true);
+          setTimeout(() => setSaveConfirmation(false), 2000);
+        }
+      }
+    );
+  };
+
+  const handleDeleteWeight = (id: number) => {
+    deleteWeightLog.mutate({ id }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetWeightLogsQueryKey() });
+      }
+    });
+  };
+
+  const weightChartData = useMemo(() => {
+    if (!weightLogs) return [];
+    return [...weightLogs]
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .map(log => ({
+        ...log,
+        dateLabel: format(parseISO(log.date), "MMM d")
+      }));
+  }, [weightLogs]);
+
+  const weightStats = useMemo(() => {
+    if (!weightChartData.length) return null;
+    const first = weightChartData[0];
+    const last = weightChartData[weightChartData.length - 1];
+    const diff = last.weightKg - first.weightKg;
+    return {
+      current: last.weightKg.toFixed(1),
+      change: diff > 0 ? `+${diff.toFixed(1)} kg` : `${diff.toFixed(1)} kg`,
+      isPositive: diff > 0,
+      isZero: diff === 0,
+      count: weightChartData.length
+    };
+  }, [weightChartData]);
+
+  const isLoading = isLoadingWeekly || isLoadingWeight;
+
   return (
     <Layout>
       <div className="p-4 space-y-6">
@@ -151,6 +230,8 @@ export function Progress() {
               <div className="h-24 bg-card rounded-2xl" />
               <div className="h-24 bg-card rounded-2xl" />
             </div>
+            <div className="h-32 bg-card rounded-2xl" />
+            <div className="h-[300px] bg-card rounded-2xl" />
           </div>
         ) : (
           <>
@@ -196,6 +277,132 @@ export function Progress() {
               <StatCard title="Current Streak" value={currentStreak.toString()} unit="DAYS" color="text-primary" />
               <StatCard title="Daily Avg" value={averageMeals.toString()} unit="MEALS" color="text-success" />
             </div>
+            
+            {/* Weight Logging Section */}
+            <section className="bg-card rounded-2xl border border-card-border p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Log Today's Weight</h2>
+                {saveConfirmation && (
+                  <span className="flex items-center gap-1 text-[10px] font-bold text-success uppercase tracking-widest animate-in fade-in zoom-in">
+                    <Check size={12} /> Saved
+                  </span>
+                )}
+              </div>
+              <div className="flex gap-2 mb-2">
+                <input
+                  type="number"
+                  step="0.1"
+                  placeholder="78.5"
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  className="bg-background border border-card-border rounded-xl px-3 py-2 text-sm font-bold text-foreground w-24 focus:outline-none focus:border-primary"
+                />
+                <input
+                  type="text"
+                  placeholder="Notes (optional)"
+                  value={notesInput}
+                  onChange={(e) => setNotesInput(e.target.value)}
+                  className="bg-background border border-card-border rounded-xl px-3 py-2 text-sm font-medium text-foreground flex-1 focus:outline-none focus:border-primary"
+                />
+              </div>
+              <button
+                onClick={handleSaveWeight}
+                disabled={!weightInput || createWeightLog.isPending}
+                className="w-full flex items-center justify-center gap-2 bg-primary text-black font-black uppercase tracking-widest text-[12px] rounded-xl py-2 mt-3 active:scale-95 transition-transform disabled:opacity-50"
+              >
+                {createWeightLog.isPending ? "Saving..." : todayLog ? "Update Weight" : "Log Weight"}
+              </button>
+            </section>
+
+            {/* Weight Trend Section */}
+            <section className="bg-card rounded-2xl border border-card-border p-5">
+              <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-6">Weight Trend</h2>
+              
+              {weightChartData.length < 2 ? (
+                <div className="h-[200px] flex items-center justify-center border-2 border-dashed border-card-border rounded-xl">
+                  <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest text-center px-4">
+                    Log your weight daily to see your trend
+                  </p>
+                </div>
+              ) : (
+                <div className="h-[200px] w-full mb-6">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={weightChartData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
+                      <XAxis
+                        dataKey="dateLabel"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 10, fill: "#6b7280", fontWeight: "bold" }}
+                        dy={10}
+                      />
+                      <YAxis
+                        domain={['auto', 'auto']}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 10, fill: "#6b7280", fontWeight: "bold" }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="weightKg"
+                        stroke="#f97316"
+                        strokeWidth={3}
+                        dot={{ fill: "#f97316", r: 4, strokeWidth: 0 }}
+                        activeDot={{ r: 6, fill: "#f97316", stroke: "#fff", strokeWidth: 2 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {weightStats && (
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-background rounded-lg p-2 flex flex-col items-center justify-center border border-card-border">
+                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Current</span>
+                    <span className="text-sm font-black font-mono text-foreground">{weightStats.current}</span>
+                  </div>
+                  <div className="bg-background rounded-lg p-2 flex flex-col items-center justify-center border border-card-border">
+                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Change</span>
+                    <span className={`text-sm font-black font-mono ${weightStats.isZero ? 'text-muted-foreground' : weightStats.isPositive ? 'text-red-500' : 'text-success'}`}>
+                      {weightStats.change}
+                    </span>
+                  </div>
+                  <div className="bg-background rounded-lg p-2 flex flex-col items-center justify-center border border-card-border">
+                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Entries</span>
+                    <span className="text-sm font-black font-mono text-foreground">{weightStats.count}</span>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Weight History */}
+            {weightChartData.length > 0 && (
+              <section className="bg-card rounded-2xl border border-card-border p-4">
+                <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-4">History</h2>
+                <div className="space-y-2">
+                  {[...weightChartData].reverse().map((log) => (
+                    <div key={log.id} className="flex items-center justify-between p-3 rounded-xl bg-background border border-card-border">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-sm font-black font-mono text-foreground">{log.weightKg.toFixed(1)} kg</span>
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{log.dateLabel}</span>
+                        </div>
+                        {log.notes && (
+                          <p className="text-[11px] text-muted-foreground">{log.notes}</p>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => handleDeleteWeight(log.id)}
+                        disabled={deleteWeightLog.isPending}
+                        className="text-muted-foreground hover:text-red-500 active:scale-95 transition-all p-2"
+                        aria-label="Delete log"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section className="bg-card rounded-2xl border border-card-border p-4">
               <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Export Data</h2>
