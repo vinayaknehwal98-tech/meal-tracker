@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, mealTemplatesTable, foodItemsTable, completionsTable } from "@workspace/db";
+import { db, mealTemplatesTable, foodItemsTable, completionsTable, weightLogsTable } from "@workspace/db";
 
 const router = Router();
 
@@ -39,7 +39,14 @@ router.get("/export", async (_req, res) => {
       };
     });
 
-  res.json({ plan, history });
+  const weightRows = await db.select().from(weightLogsTable).orderBy(weightLogsTable.date);
+  const weight = weightRows.map((w) => ({
+    date: w.date,
+    weightKg: Number(w.weightKg),
+    notes: w.notes ?? "",
+  }));
+
+  res.json({ plan, history, weight });
 });
 
 export default router;

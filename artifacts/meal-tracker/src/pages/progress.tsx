@@ -22,6 +22,7 @@ async function downloadExcel() {
       items: { name: string; amount: string; unit: string }[];
     }[];
     history: { date: string; meal: string; scheduledTime: string; completedAt: string }[];
+    weight: { date: string; weightKg: number; notes: string }[];
   };
 
   const XLSX = await import("xlsx");
@@ -73,6 +74,17 @@ async function downloadExcel() {
   const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows);
   summarySheet["!cols"] = [{ wch: 12 }, { wch: 16 }, { wch: 50 }];
   XLSX.utils.book_append_sheet(wb, summarySheet, "Daily Summary");
+
+  // Sheet 4: Weight History
+  const weightRows: (string | number)[][] = [
+    ["Date", "Weight (kg)", "Notes"],
+  ];
+  for (const row of data.weight) {
+    weightRows.push([row.date, row.weightKg, row.notes]);
+  }
+  const weightSheet = XLSX.utils.aoa_to_sheet(weightRows);
+  weightSheet["!cols"] = [{ wch: 12 }, { wch: 12 }, { wch: 40 }];
+  XLSX.utils.book_append_sheet(wb, weightSheet, "Weight History");
 
   XLSX.writeFile(wb, `bulkmate-export-${format(new Date(), "yyyy-MM-dd")}.xlsx`);
 }
