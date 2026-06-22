@@ -1,13 +1,14 @@
 import { Router } from "express";
-import { eq, and } from "drizzle-orm";
-import { db, completionsTable, mealTemplatesTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { db, completionsTable } from "@workspace/db";
 import { CreateCompletionBody, DeleteCompletionParams, GetCompletionsQueryParams } from "@workspace/api-zod";
+import { getISTDateString } from "../lib/ist";
 
 const router = Router();
 
 router.get("/completions", async (req, res) => {
   const parsed = GetCompletionsQueryParams.safeParse(req.query);
-  const date = parsed.success && parsed.data.date ? parsed.data.date : new Date().toISOString().slice(0, 10);
+  const date = parsed.success && parsed.data.date ? parsed.data.date : getISTDateString();
   const rows = await db.select().from(completionsTable).where(eq(completionsTable.date, date));
   res.json(rows.map((r) => ({ ...r, completedAt: r.completedAt.toISOString() })));
 });

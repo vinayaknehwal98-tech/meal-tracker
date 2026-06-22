@@ -2,6 +2,7 @@ import { Router } from "express";
 import webpush from "web-push";
 import { eq } from "drizzle-orm";
 import { db, pushSubscriptionsTable, mealTemplatesTable, completionsTable } from "@workspace/db";
+import { getISTNow } from "../lib/ist";
 
 const router = Router();
 
@@ -46,13 +47,12 @@ router.delete("/push/subscribe", async (req, res) => {
 // Fires for every meal whose scheduled time has passed but is not yet completed —
 // keeps repeating (alarm-style) until the user marks the meal done.
 export async function sendMealNotifications() {
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const now = getISTNow();
+  const nowMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
   const today = now.toISOString().slice(0, 10);
-  // Unique per-minute tag so each tick fires a new vibration / re-alerts
   // Tag per 5-minute slot so each interval fires a fresh vibration
-  const slot = Math.floor(now.getMinutes() / 5);
-  const minuteStamp = `${today}-${String(now.getHours()).padStart(2,"0")}-${slot}`;
+  const slot = Math.floor(now.getUTCMinutes() / 5);
+  const minuteStamp = `${today}-${String(now.getUTCHours()).padStart(2,"0")}-${slot}`;
 
   const templates = await db.select().from(mealTemplatesTable);
   const todayCompletions = await db

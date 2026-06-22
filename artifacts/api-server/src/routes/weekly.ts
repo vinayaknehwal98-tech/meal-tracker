@@ -1,14 +1,14 @@
 import { Router } from "express";
-import { eq } from "drizzle-orm";
 import { db, completionsTable, mealTemplatesTable } from "@workspace/db";
+import { getISTNow } from "../lib/ist";
 
 const router = Router();
 
 router.get("/weekly", async (_req, res) => {
   const days: string[] = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
+    const d = getISTNow();
+    d.setUTCDate(d.getUTCDate() - i);
     days.push(d.toISOString().slice(0, 10));
   }
 
