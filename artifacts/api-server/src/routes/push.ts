@@ -50,7 +50,9 @@ export async function sendMealNotifications() {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const today = now.toISOString().slice(0, 10);
   // Unique per-minute tag so each tick fires a new vibration / re-alerts
-  const minuteStamp = `${today}-${String(now.getHours()).padStart(2,"0")}${String(now.getMinutes()).padStart(2,"0")}`;
+  // Tag per 5-minute slot so each interval fires a fresh vibration
+  const slot = Math.floor(now.getMinutes() / 5);
+  const minuteStamp = `${today}-${String(now.getHours()).padStart(2,"0")}-${slot}`;
 
   const templates = await db.select().from(mealTemplatesTable);
   const todayCompletions = await db
@@ -59,14 +61,14 @@ export async function sendMealNotifications() {
     .where(eq(completionsTable.date, today));
   const completedIds = new Set(todayCompletions.map((c) => c.templateId));
 
-  // Fire for any meal whose time has passed (up to 2 hours ago) and isn't done yet.
-  // Stops buzzing when EITHER the user marks it done OR dismisses the notification.
+  // Fire from 15 min BEFORE meal time up to 15 min AFTER.
+  // Stops when user marks done OR dismisses. Buzzes every 5 min.
   const due = templates.filter((t) => {
     if (completedIds.has(t.id)) return false;
     const [mh, mm] = t.time.split(":").map(Number);
     const mealMinutes = mh * 60 + mm;
-    const diff = nowMinutes - mealMinutes;
-    return diff >= 0 && diff <= 120;
+    const diff = nowMinutes - mealMinutes; // negative = before meal, positive = after
+    return diff >= -15 && diff <= 15;
   });
   if (due.length === 0) return;
 
@@ -75,9 +77,8 @@ export async function sendMealNotifications() {
 
   for (const meal of due) {
     const [mh, mm] = meal.time.split(":").map(Number);
-    const mealMinutes = mh * 60 + mm;
-    const minutesLate = nowMinutes - mealMinutes;
-    const lateText = minutesLate === 0 ? "right now" : `${minutesLate} min ago`;
+    const diff = nowMinutes - (mh * 60 + mm);
+    const lateText = diff < 0 ? `in ${Math.abs(diff)} min` : diff === 0 ? "right now" : `${diff} min ago`;
 
     const payload = JSON.stringify({
       title: `ALARM: ${meal.name}`,

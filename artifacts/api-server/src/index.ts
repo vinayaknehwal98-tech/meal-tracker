@@ -24,8 +24,8 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
 
-  // Send push notifications every minute at meal times
+  // Send push notifications every 5 minutes
   setInterval(() => {
     sendMealNotifications().catch((err) => logger.error({ err }, "Notification send error"));
-  }, 60_000);
+  }, 5 * 60_000);
 });
