@@ -13,6 +13,7 @@ tags:
   - name: completions
   - name: weekly
   - name: weight
+  - name: streak
 paths:
   /healthz:
     get:
@@ -170,6 +171,19 @@ paths:
         "204":
           description: Deleted
 
+  /streak:
+    get:
+      operationId: getStreak
+      tags: [streak]
+      summary: Get current and best consecutive-day completion streak
+      responses:
+        "200":
+          description: Streak data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakData"
+
   /weekly:
     get:
       operationId: getWeeklySummary
@@ -320,3 +334,14 @@ components:
           type: number
         notes:
           type: string
+
+    StreakData:
+      type: object
+      required: [current, best]
+      properties:
+        current:
+          type: integer
+          description: Current consecutive-day streak of completing all meals
+        best:
+          type: integer
+          description: Best (longest) streak ever recorded

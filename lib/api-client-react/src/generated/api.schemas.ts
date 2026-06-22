@@ -76,6 +76,13 @@ export interface WeightLogInput {
   notes?: string;
 }
 
+export interface StreakData {
+  /** Current consecutive-day streak of completing all meals */
+  current: number;
+  /** Best (longest) streak ever recorded */
+  best: number;
+}
+
 export type GetCompletionsParams = {
 /**
  * Date YYYY-MM-DD, defaults to today

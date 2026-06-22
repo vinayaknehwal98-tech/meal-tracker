@@ -3,15 +3,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Drawer } from "vaul";
 import { format } from "date-fns";
 import { Layout } from "@/components/layout";
-import { useGetMealPlan, useGetCompletions, getGetCompletionsQueryKey } from "@workspace/api-client-react";
+import { useGetMealPlan, useGetCompletions, useGetStreak, getGetCompletionsQueryKey } from "@workspace/api-client-react";
 import { MealCard } from "@/components/meal-card";
 
 export function Home() {
   const today = format(new Date(), "yyyy-MM-dd");
   const displayDate = format(new Date(), "EEEE, MMM d");
-  
+
   const { data: meals, isLoading: loadingMeals } = useGetMealPlan();
   const { data: completions, isLoading: loadingCompletions } = useGetCompletions({ date: today });
+  const { data: streak } = useGetStreak();
 
   // Calc macros
   const goalCalories = 3200;
@@ -45,8 +46,19 @@ export function Home() {
             <h1 className="text-3xl font-black uppercase tracking-tighter text-foreground leading-none">BulkMate</h1>
             <p className="text-primary font-bold uppercase tracking-widest text-[10px] mt-1">{displayDate}</p>
           </div>
-          <div className="bg-card border border-card-border px-3 py-1 rounded-full text-xs font-black tracking-widest">
-            {completedCount} / {totalCount} DONE
+          <div className="flex items-center gap-2">
+            {streak !== undefined && (
+              <div className={`flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-black tracking-widest
+                ${streak.current > 0 ? "bg-orange-500/10 border-orange-500/30 text-orange-400" : "bg-card border-card-border text-muted-foreground"}`}>
+                🔥 {streak.current}d
+                {streak.best > 0 && streak.current < streak.best && (
+                  <span className="text-[9px] font-bold text-muted-foreground ml-0.5">/ {streak.best}</span>
+                )}
+              </div>
+            )}
+            <div className="bg-card border border-card-border px-3 py-1 rounded-full text-xs font-black tracking-widest">
+              {completedCount} / {totalCount} DONE
+            </div>
           </div>
         </header>
 

@@ -141,6 +141,15 @@ export const DeleteWeightLogParams = zod.object({
 
 
 /**
+ * @summary Get current and best consecutive-day completion streak
+ */
+export const GetStreakResponse = zod.object({
+  "current": zod.number().describe('Current consecutive-day streak of completing all meals'),
+  "best": zod.number().describe('Best (longest) streak ever recorded')
+})
+
+
+/**
  * @summary Get past 7 days meal completion counts
  */
 export const GetWeeklySummaryResponseItem = zod.object({
